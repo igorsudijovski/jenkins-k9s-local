@@ -1,0 +1,37 @@
+# Medium post (personal notes, not part of the project)
+MEDIUM_POST.md
+medium-post-images/
+
+# Dependencies
+node_modules/
+# IDE
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+
+# Maven
+**/target/
+*.jar
+*.war
+*.ear
+
+# Node/React
+sample-react-app/node_modules/
+sample-react-app/build/
+sample-react-app/.env.local
+sample-react-app/.env.*.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Local environment
+.env
+.env.local
+*.local

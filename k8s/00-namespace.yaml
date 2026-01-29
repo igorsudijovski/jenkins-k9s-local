@@ -1,0 +1,9 @@
+# Namespace for all Jenkins resources
+# This isolates Jenkins from other workloads in your cluster
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: jenkins
+  labels:
+    name: jenkins
+    purpose: ci-cd

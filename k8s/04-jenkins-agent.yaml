@@ -1,0 +1,63 @@
+# Static Jenkins Agent Deployment
+# This agent's ONLY purpose is to maintain persistent workspace access
+# Builds can access workspace files through this agent
+# 
+# IMPORTANT: After Jenkins starts, you need to:
+# 1. Create a new node in Jenkins (Manage Jenkins > Nodes > New Node)
+# 2. Name it "static-agent" 
+# 3. Set "Remote root directory" to "/home/jenkins/agent"
+# 4. Set "Launch method" to "Launch agent by connecting it to the controller"
+# 5. Copy the secret and update the JENKINS_SECRET below
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: jenkins-agent
+  namespace: jenkins
+  labels:
+    app: jenkins
+    component: agent
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: jenkins
+      component: agent
+  template:
+    metadata:
+      labels:
+        app: jenkins
+        component: agent
+    spec:
+      securityContext:
+        fsGroup: 1000
+        runAsUser: 1000
+        runAsNonRoot: true
+      containers:
+        - name: jnlp
+          image: jenkins/inbound-agent:latest-jdk21
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: JENKINS_URL
+              value: "http://jenkins:8080"
+            - name: JENKINS_AGENT_NAME
+              value: "static-agent"
+            # IMPORTANT: Update this secret after creating the agent in Jenkins UI
+            - name: JENKINS_SECRET
+              value: "REPLACE_WITH_AGENT_SECRET"
+            - name: JENKINS_AGENT_WORKDIR
+              value: "/home/jenkins/agent"
+          volumeMounts:
+            - name: workspace
+              mountPath: /home/jenkins/agent
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+      volumes:
+        - name: workspace
+          persistentVolumeClaim:
+            claimName: workspace
